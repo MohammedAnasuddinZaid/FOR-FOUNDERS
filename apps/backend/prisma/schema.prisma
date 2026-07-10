@@ -1,0 +1,1989 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+// ============================================
+// ENUMS
+// ============================================
+
+enum UserRole {
+  SUPER_ADMIN
+  ADMIN
+  HR_MANAGER
+  RECRUITER
+  HIRING_MANAGER
+  INTERVIEWER
+  EMPLOYEE
+  MANAGER
+  DEPARTMENT_HEAD
+  FINANCE
+  IT_ADMIN
+  VIEWER
+}
+
+enum UserStatus {
+  ACTIVE
+  INACTIVE
+  SUSPENDED
+  PENDING
+  LOCKED
+}
+
+enum EmployeeStatus {
+  ACTIVE
+  ON_LEAVE
+  TERMINATED
+  RESIGNED
+  RETIRED
+  PROBATION
+  SUSPENDED
+}
+
+enum EmploymentType {
+  FULL_TIME
+  PART_TIME
+  CONTRACT
+  INTERN
+  TEMPORARY
+  FREELANCE
+  CONSULTANT
+}
+
+enum Gender {
+  MALE
+  FEMALE
+  NON_BINARY
+  PREFER_NOT_TO_SAY
+}
+
+enum JobStatus {
+  DRAFT
+  PUBLISHED
+  CLOSED
+  ON_HOLD
+  CANCELLED
+  FILLED
+}
+
+enum JobType {
+  FULL_TIME
+  PART_TIME
+  CONTRACT
+  INTERNSHIP
+  TEMPORARY
+  REMOTE
+  HYBRID
+}
+
+enum ApplicationStatus {
+  DRAFT
+  SUBMITTED
+  SCREENING
+  SHORTLISTED
+  INTERVIEW_SCHEDULED
+  INTERVIEWED
+  REFERENCE_CHECK
+  OFFER_PENDING
+  OFFER_MADE
+  OFFER_ACCEPTED
+  OFFER_DECLINED
+  HIRED
+  REJECTED
+  WITHDRAWN
+  ON_HOLD
+}
+
+enum PipelineStage {
+  SOURCED
+  APPLIED
+  SCREENED
+  PHONE_SCREEN
+  TECHNICAL_ASSESSMENT
+  CULTURE_FIT
+  MANAGER_INTERVIEW
+  PANEL_INTERVIEW
+  REFERENCE_CHECK
+  OFFER_NEGOTIATION
+  APPROVED
+  REJECTED
+  WITHDRAWN
+}
+
+enum InterviewStatus {
+  SCHEDULED
+  CONFIRMED
+  IN_PROGRESS
+  COMPLETED
+  CANCELLED
+  RESCHEDULED
+  NO_SHOW
+}
+
+enum InterviewType {
+  PHONE
+  VIDEO
+  IN_PERSON
+  TECHNICAL
+  PANEL
+  CULTURE
+  CASE_STUDY
+  PRESENTATION
+}
+
+enum OfferStatus {
+  DRAFT
+  PENDING_APPROVAL
+  APPROVED
+  SENT
+  ACCEPTED
+  DECLINED
+  COUNTERED
+  EXPIRED
+  WITHDRAWN
+}
+
+enum LeaveType {
+  ANNUAL
+  SICK
+  PERSONAL
+  MATERNITY
+  PATERNITY
+  BEREAVEMENT
+  SABBATICAL
+  UNPAID
+  PUBLIC_HOLIDAY
+  COMPASSIONATE
+  STUDY
+  SICKNESS
+  OTHER
+}
+
+enum LeaveStatus {
+  PENDING
+  APPROVED
+  REJECTED
+  CANCELLED
+  IN_PROGRESS
+  COMPLETED
+}
+
+enum AttendanceStatus {
+  PRESENT
+  ABSENT
+  LATE
+  HALF_DAY
+  WFH
+  ON_LEAVE
+  ON_BUSINESS_TRIP
+  HOLIDAY
+}
+
+enum PerformanceRating {
+  EXCEEDS_EXPECTATIONS
+  MEETS_EXPECTATIONS
+  BELOW_EXPECTATIONS
+  NEEDS_IMPROVEMENT
+  UNSATISFACTORY
+}
+
+enum ReviewType {
+  ANNUAL
+  QUARTERLY
+  MONTHLY
+  PROBATION
+  PROJECT_BASED
+  PEER_REVIEW
+  SELF_REVIEW
+  MANAGER_REVIEW
+  FEEDBACK_360
+}
+
+enum GoalStatus {
+  DRAFT
+  ACTIVE
+  COMPLETED
+  CANCELLED
+  ON_TRACK
+  AT_RISK
+  BEHIND
+}
+
+enum OKRType {
+  COMPANY
+  DEPARTMENT
+  TEAM
+  INDIVIDUAL
+}
+
+enum KPIUnit {
+  PERCENTAGE
+  CURRENCY
+  COUNT
+  RATING
+  TIME
+  BOOLEAN
+}
+
+enum CourseLevel {
+  BEGINNER
+  INTERMEDIATE
+  ADVANCED
+  EXPERT
+}
+
+enum CourseStatus {
+  DRAFT
+  PUBLISHED
+  ARCHIVED
+  INACTIVE
+}
+
+enum EnrollmentStatus {
+  NOT_STARTED
+  IN_PROGRESS
+  COMPLETED
+  DROPPED
+  EXPIRED
+}
+
+enum AssessmentType {
+  QUIZ
+  EXAM
+  ASSIGNMENT
+  PROJECT
+  PRACTICAL
+  CERTIFICATION
+}
+
+enum KnowledgeStatus {
+  DRAFT
+  PUBLISHED
+  ARCHIVED
+  UNDER_REVIEW
+}
+
+enum DocumentType {
+  CONTRACT
+  OFFER_LETTER
+  ID_PROOF
+  ADDRESS_PROOF
+  EDUCATION_CERTIFICATE
+  EXPERIENCE_CERTIFICATE
+  PAYSLIP
+  TAX_FORM
+  BANK_DETAILS
+  MEDICAL_REPORT
+  NDA
+  POLICY_ACKNOWLEDGMENT
+  PERFORMANCE_REPORT
+  TRAINING_CERTIFICATE
+  OTHER
+}
+
+enum DocumentCategory {
+  PERSONAL
+  EMPLOYMENT
+  FINANCIAL
+  LEGAL
+  TRAINING
+  PERFORMANCE
+  MEDICAL
+  OTHER
+}
+
+enum NotificationType {
+  EMAIL
+  PUSH
+  SMS
+  IN_APP
+  SLACK
+  TEAMS
+}
+
+enum NotificationChannel {
+  SYSTEM
+  LEAVE
+  ATTENDANCE
+  PERFORMANCE
+  RECRUITMENT
+  LEARNING
+  DOCUMENT
+  PAYROLL
+  APPROVAL
+  GENERAL
+}
+
+enum Priority {
+  LOW
+  MEDIUM
+  HIGH
+  CRITICAL
+}
+
+enum WorkflowTriggerType {
+  MANUAL
+  SCHEDULED
+  EVENT
+  WEBHOOK
+}
+
+enum WorkflowStepType {
+  APPROVAL
+  NOTIFICATION
+  CONDITION
+  TASK
+  WEBHOOK
+  EMAIL
+  UPDATE_FIELD
+}
+
+enum WorkflowStatus {
+  ACTIVE
+  INACTIVE
+  DRAFT
+  ARCHIVED
+}
+
+enum WorkflowExecutionStatus {
+  PENDING
+  RUNNING
+  COMPLETED
+  FAILED
+  CANCELLED
+  APPROVED
+  REJECTED
+}
+
+enum IntegrationType {
+  SLACK
+  TEAMS
+  GOOGLE_WORKSPACE
+  MICROSOFT_365
+  ZAPIER
+  ZOOM
+  CALENDLY
+  GREENHOUSE
+  LEVER
+  BAMBOO_HR
+  WORKDAY
+  SAP_SUCCESSFACTORS
+  QUICKBOOKS
+  XERO
+  CUSTOM
+}
+
+enum IntegrationStatus {
+  ACTIVE
+  INACTIVE
+  ERROR
+  EXPIRED
+  PENDING
+}
+
+enum WebhookEvent {
+  USER_CREATED
+  USER_UPDATED
+  EMPLOYEE_CREATED
+  EMPLOYEE_UPDATED
+  LEAVE_REQUESTED
+  LEAVE_APPROVED
+  LEAVE_REJECTED
+  ATTENDANCE_MARKED
+  JOB_CREATED
+  APPLICATION_RECEIVED
+  APPLICATION_STATUS_CHANGED
+  INTERVIEW_SCHEDULED
+  OFFER_MADE
+  OFFER_ACCEPTED
+  PERFORMANCE_REVIEW_COMPLETED
+  COURSE_COMPLETED
+  DOCUMENT_UPLOADED
+  CANDIDATE_CREATED
+  CUSTOM
+}
+
+enum RecognitionType {
+  AWARD
+  SHOUTOUT
+  BONUS
+  PROMOTION
+  CERTIFICATE
+  SPOT_BONUS
+  THANK_YOU
+  MILESTONE
+}
+
+enum SurveyStatus {
+  DRAFT
+  ACTIVE
+  CLOSED
+  ARCHIVED
+}
+
+enum AssetStatus {
+  AVAILABLE
+  ASSIGNED
+  MAINTENANCE
+  RETIRED
+  LOST
+  DAMAGED
+}
+
+enum AssetType {
+  LAPTOP
+  DESKTOP
+  MOBILE
+  TABLET
+  MONITOR
+  KEYBOARD
+  MOUSE
+  HEADSET
+  PRINTER
+  SCANNER
+  VEHICLE
+  FURNITURE
+  SOFTWARE
+  LICENSE
+  OTHER
+}
+
+enum NotificationPriority {
+  URGENT
+  HIGH
+  MEDIUM
+  LOW
+}
+
+// ============================================
+// MODELS
+// ============================================
+
+// --- ORGANIZATION ---
+model Organization {
+  id          String   @id @default(uuid())
+  name        String
+  legalName   String?
+  email       String   @unique
+  phone       String?
+  website     String?
+  taxId       String?
+  foundedYear Int?
+  employeeCount Int?
+  logo        String?
+  description String?
+  settings    Json?
+  branding    Json?
+  featureFlags Json?
+  timezone    String   @default("UTC")
+  dateFormat  String   @default("MM/DD/YYYY")
+  currency    String   @default("USD")
+  locale      String   @default("en-US")
+  isActive    Boolean  @default(true)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+  deletedAt   DateTime?
+
+  departments Department[]
+  teams       Team[]
+  businessUnits BusinessUnit[]
+  locations   Location[]
+  users       User[]
+  employees   Employee[]
+  jobs        Job[]
+  workflows   Workflow[]
+  integrations Integration[]
+  documents   Document[]
+  courses     Course[]
+  policies    Policy[]
+  knowledgeArticles KnowledgeArticle[]
+  surveys     Survey[]
+  holidays    Holiday[]
+  featureFlagRefs FeatureFlag[]
+  recognition Recognition[]
+  aiAgents    AIAgent[]
+  candidates  Candidate[]
+
+  @@map("organizations")
+}
+
+// --- USER ---
+model User {
+  id             String     @id @default(uuid())
+  email          String     @unique
+  passwordHash   String?
+  firstName      String
+  lastName       String
+  avatar         String?
+  phone          String?
+  role           UserRole   @default(EMPLOYEE)
+  status         UserStatus @default(PENDING)
+  isMfaEnabled   Boolean    @default(false)
+  mfaSecret      String?
+  mfaMethod      String?
+  lastLoginAt    DateTime?
+  lastLoginIp    String?
+  isEmailVerified Boolean   @default(false)
+  isOnboarded    Boolean    @default(false)
+  passwordChangedAt DateTime?
+  refreshToken   String?
+  resetToken     String?
+  resetTokenExp  DateTime?
+  verificationToken String?
+  verificationTokenExp DateTime?
+  loginAttempts  Int        @default(0)
+  lockedUntil    DateTime?
+  metadata       Json?
+  createdAt      DateTime   @default(now())
+  updatedAt      DateTime   @updatedAt
+  deletedAt      DateTime?
+
+  organizationId String
+  organization   Organization @relation(fields: [organizationId], references: [id])
+
+  employee       Employee?
+  sessions       UserSession[]
+  notifications  Notification[]
+  notificationPreferences NotificationPreference[]
+  auditLogs      AuditLog[]
+  aiConversations AIConversation[]
+  aiMessages     AIMessage[]
+  createdJobs    Job[]            @relation("JobCreatedBy")
+  updatedJobs    Job[]            @relation("JobUpdatedBy")
+  offerApprovals OfferApproval[]
+  workflowExecutions WorkflowExecution[]
+  enrollments    Enrollment[]
+  surveyResponses SurveyResponse[]
+  assetAssignments AssetAssignment[]
+  recognitionsGiven Recognition[]  @relation("RecognitionGivenBy")
+  recognitionsReceived Recognition[] @relation("RecognitionReceivedBy")
+  interviewFeedbackReviews InterviewFeedback[]
+  knowledgeArticles     KnowledgeArticle[]
+  uploadedDocuments     Document[]
+  workflowStepAssignments WorkflowStep[]
+  createdOffers         Offer[] @relation("OfferCreatedBy")
+
+  @@map("users")
+}
+
+model UserSession {
+  id          String   @id @default(uuid())
+  token       String
+  ipAddress   String?
+  userAgent   String?
+  deviceInfo  String?
+  isActive    Boolean  @default(true)
+  lastActivity DateTime?
+  expiresAt   DateTime
+  createdAt   DateTime @default(now())
+
+  userId String
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@map("user_sessions")
+}
+
+// --- EMPLOYEE ---
+model Employee {
+  id              String         @id @default(uuid())
+  employeeCode    String         @unique
+  firstName       String
+  lastName        String
+  middleName      String?
+  preferredName   String?
+  email           String         @unique
+  personalEmail   String?
+  phone           String?
+  mobilePhone     String?
+  photo           String?
+  gender          Gender?
+  dateOfBirth     DateTime?
+  nationality     String?
+  maritalStatus   String?
+  address         String?
+  city            String?
+  state           String?
+  postalCode      String?
+  country         String?
+  status          EmployeeStatus @default(ACTIVE)
+  employmentType  EmploymentType @default(FULL_TIME)
+  hireDate        DateTime?
+  probationEndDate DateTime?
+  terminationDate DateTime?
+  terminationReason String?
+  emergencyContactName String?
+  emergencyContactPhone String?
+  emergencyContactRelation String?
+  emergencyContactEmail String?
+  bankAccountName String?
+  bankAccountNumber String?
+  bankName        String?
+  bankRoutingNumber String?
+  taxId           String?
+  socialSecurityNumber String?
+  workEmail       String?
+  workPhone       String?
+  officeLocation  String?
+  extensionNumber String?
+  linkedInUrl     String?
+  githubUrl       String?
+  portfolioUrl    String?
+  skills          String[]  @default([])
+  certifications  String[]  @default([])
+  languages       String[]  @default([])
+  biography       String?
+  education       Json?
+  workHistory     Json?
+  documents       Json?
+  customFields    Json?
+  metadata        Json?
+  createdAt       DateTime       @default(now())
+  updatedAt       DateTime       @updatedAt
+  deletedAt       DateTime?
+
+  organizationId String
+  organization   Organization @relation(fields: [organizationId], references: [id])
+
+  userId         String?     @unique
+  user           User?       @relation(fields: [userId], references: [id])
+
+  departmentId   String?
+  department     Department? @relation(fields: [departmentId], references: [id])
+
+  teamId         String?
+  team           Team?       @relation(fields: [teamId], references: [id])
+
+  businessUnitId String?
+  businessUnit   BusinessUnit? @relation(fields: [businessUnitId], references: [id])
+
+  locationId     String?
+  location       Location?   @relation(fields: [locationId], references: [id])
+
+  reportsToId    String?
+  reportsTo      Employee?   @relation("EmployeeSubordinates", fields: [reportsToId], references: [id])
+  subordinates   Employee[]  @relation("EmployeeSubordinates")
+
+  managerId      String?
+  manager        Employee?   @relation("ManagerEmployees", fields: [managerId], references: [id])
+  directReports  Employee[]  @relation("ManagerEmployees")
+
+  departmentHead    Department[] @relation("DepartmentHead")
+  teamLead          Team[]       @relation("TeamLead")
+  hiringManagerJobs Job[]        @relation("JobHiringManager")
+  recruiterJobs     Job[]        @relation("JobRecruiter")
+  performanceReviews PerformanceReview[] @relation("PerformanceReviewEmployee")
+  performanceReviewsAsReviewer PerformanceReview[] @relation("PerformanceReviewer")
+
+  attendanceRecords  Attendance[]
+  leaveRequests      LeaveRequest[]
+  leaveBalances      LeaveBalance[]
+  goals              Goal[]
+  okrs               OKR[]
+  kpis               KPI[]
+  enrollments        Enrollment[]
+  assessments        Assessment[]
+  certificates       Certificate[]
+  employeeDocuments  Document[]
+  surveyResponses    SurveyResponse[]
+  assetAssignments   AssetAssignment[]
+
+  @@map("employees")
+}
+
+// --- DEPARTMENT ---
+model Department {
+  id          String   @id @default(uuid())
+  name        String
+  code        String   @unique
+  description String?
+  budget      Float?
+  headCount   Int?
+  isActive    Boolean  @default(true)
+  metadata    Json?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+  deletedAt   DateTime?
+
+  organizationId String
+  organization   Organization @relation(fields: [organizationId], references: [id])
+
+  parentId    String?
+  parent      Department? @relation("DepartmentHierarchy", fields: [parentId], references: [id])
+  children    Department[] @relation("DepartmentHierarchy")
+
+  headId      String?
+  head        Employee?   @relation("DepartmentHead", fields: [headId], references: [id])
+
+  employees   Employee[]
+  teams       Team[]
+  jobs        Job[]
+  goals       Goal[]
+  okrs        OKR[]
+  kpis        KPI[]
+  surveys     Survey[]
+
+  @@map("departments")
+}
+
+// --- TEAM ---
+model Team {
+  id          String   @id @default(uuid())
+  name        String
+  code        String   @unique
+  description String?
+  isActive    Boolean  @default(true)
+  metadata    Json?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+  deletedAt   DateTime?
+
+  organizationId String
+  organization   Organization @relation(fields: [organizationId], references: [id])
+
+  departmentId String?
+  department   Department? @relation(fields: [departmentId], references: [id])
+
+  businessUnitId String?
+  businessUnit   BusinessUnit? @relation(fields: [businessUnitId], references: [id])
+
+  leadId       String?
+  lead         Employee?  @relation("TeamLead", fields: [leadId], references: [id])
+
+  employees    Employee[]
+  goals        Goal[]
+  okrs         OKR[]
+  kpis         KPI[]
+
+  @@map("teams")
+}
+
+// --- BUSINESS UNIT ---
+model BusinessUnit {
+  id          String   @id @default(uuid())
+  name        String
+  code        String   @unique
+  description String?
+  budget      Float?
+  isActive    Boolean  @default(true)
+  metadata    Json?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+  deletedAt   DateTime?
+
+  organizationId String
+  organization   Organization @relation(fields: [organizationId], references: [id])
+
+  teams   Team[]
+  employees Employee[]
+
+  @@map("business_units")
+}
+
+// --- LOCATION ---
+model Location {
+  id          String   @id @default(uuid())
+  name        String
+  code        String   @unique
+  address     String?
+  city        String?
+  state       String?
+  postalCode  String?
+  country     String?
+  latitude    Float?
+  longitude   Float?
+  phone       String?
+  isHeadquarters Boolean @default(false)
+  isActive    Boolean  @default(true)
+  metadata    Json?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+  deletedAt   DateTime?
+
+  organizationId String
+  organization   Organization @relation(fields: [organizationId], references: [id])
+
+  employees   Employee[]
+  holidays    Holiday[]
+
+  @@map("locations")
+}
+
+// --- JOB ---
+model Job {
+  id             String   @id @default(uuid())
+  title          String
+  requisitionId  String   @unique
+  description    String?
+  responsibilities String?
+  requirements   String?
+  preferredQualifications String?
+  benefits       String?
+  employmentType JobType  @default(FULL_TIME)
+  status         JobStatus @default(DRAFT)
+  location       String?
+  remoteOption   Boolean  @default(false)
+  salaryMin      Float?
+  salaryMax      Float?
+  salaryCurrency String   @default("USD")
+  salaryInterval String   @default("YEARLY")
+  equityOffered  Boolean  @default(false)
+  openPositions  Int      @default(1)
+  filledPositions Int     @default(0)
+  urgency        Priority @default(MEDIUM)
+  publishedAt    DateTime?
+  closingDate    DateTime?
+  metadata       Json?
+  skills         Json?
+  customFields   Json?
+  views          Int      @default(0)
+  applicationsCount Int   @default(0)
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+  deletedAt      DateTime?
+
+  organizationId String
+  organization   Organization @relation(fields: [organizationId], references: [id])
+
+  departmentId   String?
+  department     Department? @relation(fields: [departmentId], references: [id])
+
+  hiringManagerId String?
+  hiringManager  Employee?  @relation("JobHiringManager", fields: [hiringManagerId], references: [id])
+
+  recruiterId    String?
+  recruiter      Employee?  @relation("JobRecruiter", fields: [recruiterId], references: [id])
+
+  createdById    String?
+  createdBy      User?      @relation("JobCreatedBy", fields: [createdById], references: [id])
+
+  updatedById    String?
+  updatedBy      User?      @relation("JobUpdatedBy", fields: [updatedById], references: [id])
+
+  applications   Application[]
+  interviews     Interview[]
+  offers         Offer[]
+  workflows      Workflow[]
+
+  @@map("jobs")
+}
+
+// --- CANDIDATE ---
+model Candidate {
+  id            String   @id @default(uuid())
+  firstName     String
+  lastName      String
+  email         String   @unique
+  phone         String?
+  photo         String?
+  resumeUrl     String?
+  resumeText    String?
+  coverLetter   String?
+  headline      String?
+  summary       String?
+  totalExperience     Int?
+  relevantExperience  Int?
+  currentCompany      String?
+  currentPosition    String?
+  currentSalary      Float?
+  expectedSalary     Float?
+  salaryCurrency     String   @default("USD")
+  preferredLocation  String?
+  willingToRelocate  Boolean  @default(false)
+  willingToRemote    Boolean  @default(false)
+  noticePeriod       Int?
+  noticePeriodUnit   String?
+  availability       DateTime?
+  skills             String[]  @default([])
+  skillDetails       Json?
+  languages          String[]  @default([])
+  education          Json?
+  experience         Json?
+  projects           Json?
+  certifications     String[]  @default([])
+  publications       Json?
+  references         Json?
+  socialLinks        Json?
+  portfolioUrl       String?
+  linkedInUrl        String?
+  githubUrl          String?
+  source             String?
+  referrals          String?
+  tags               String[]  @default([])
+  rating             Int?
+  blacklisted        Boolean  @default(false)
+  blacklistReason    String?
+  metadata           Json?
+  createdAt          DateTime @default(now())
+  updatedAt          DateTime @updatedAt
+  deletedAt          DateTime?
+
+  organizationId String?
+  organization   Organization? @relation(fields: [organizationId], references: [id])
+
+  applications   Application[]
+  interviews     Interview[]
+  offers         Offer[]
+  aiConversations AIConversation[]
+
+  @@map("candidates")
+}
+
+// --- APPLICATION ---
+model Application {
+  id              String           @id @default(uuid())
+  status          ApplicationStatus @default(SUBMITTED)
+  currentStage    PipelineStage     @default(APPLIED)
+  source          String?
+  referralInfo    String?
+  coverLetter     String?
+  notes           String?
+  resumeUrl       String?
+  rating          Int?
+  fitScore        Float?
+  metadata        Json?
+  appliedAt       DateTime         @default(now())
+  lastActivityAt  DateTime         @default(now())
+  createdAt       DateTime         @default(now())
+  updatedAt       DateTime         @updatedAt
+  deletedAt       DateTime?
+
+  candidateId String
+  candidate   Candidate @relation(fields: [candidateId], references: [id])
+
+  jobId       String
+  job         Job       @relation(fields: [jobId], references: [id])
+
+  interviews  Interview[]
+  offers      Offer[]
+
+  @@map("applications")
+}
+
+// --- INTERVIEW ---
+model Interview {
+  id              String         @id @default(uuid())
+  title           String
+  type            InterviewType  @default(VIDEO)
+  status          InterviewStatus @default(SCHEDULED)
+  scheduledAt     DateTime
+  startTime       DateTime
+  endTime         DateTime
+  duration        Int?
+  location        String?
+  meetingLink     String?
+  calendarEventId String?
+  notes           String?
+  instructions    String?
+  isRemote        Boolean        @default(false)
+  roundNumber     Int            @default(1)
+  metadata        Json?
+  feedbackStatus  String?
+  createdAt       DateTime       @default(now())
+  updatedAt       DateTime       @updatedAt
+  deletedAt       DateTime?
+
+  jobId          String?
+  job            Job?            @relation(fields: [jobId], references: [id])
+
+  applicationId  String?
+  application    Application?    @relation(fields: [applicationId], references: [id])
+
+  candidateId    String?
+  candidate      Candidate?     @relation(fields: [candidateId], references: [id])
+
+  rounds         InterviewRound[]
+  feedback       InterviewFeedback[]
+  scorecards     InterviewScorecard[]
+
+  @@map("interviews")
+}
+
+model InterviewRound {
+  id          String   @id @default(uuid())
+  name        String
+  description String?
+  type        InterviewType
+  duration    Int?
+  orderIndex  Int      @default(0)
+  metadata    Json?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+  deletedAt   DateTime?
+
+  interviewId String
+  interview   Interview @relation(fields: [interviewId], references: [id], onDelete: Cascade)
+
+  @@map("interview_rounds")
+}
+
+model InterviewFeedback {
+  id          String   @id @default(uuid())
+  rating      Int?
+  strengths   String?
+  weaknesses  String?
+  notes       String?
+  recommendation String?
+  decision    String?
+  isSubmitted Boolean  @default(false)
+  submittedAt DateTime?
+  metadata    Json?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  interviewId String
+  interview   Interview @relation(fields: [interviewId], references: [id], onDelete: Cascade)
+
+  reviewerId  String
+  reviewer    User      @relation(fields: [reviewerId], references: [id])
+
+  @@map("interview_feedback")
+}
+
+model InterviewScorecard {
+  id          String   @id @default(uuid())
+  category    String
+  criteria    String
+  score       Int?
+  maxScore    Int      @default(5)
+  weight      Float    @default(1.0)
+  comments    String?
+  metadata    Json?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  interviewId String
+  interview   Interview @relation(fields: [interviewId], references: [id], onDelete: Cascade)
+
+  @@map("interview_scorecards")
+}
+
+// --- OFFER ---
+model Offer {
+  id              String      @id @default(uuid())
+  title           String
+  baseSalary      Float?
+  bonus           Float?
+  equity          Float?
+  benefits        Json?
+  startDate       DateTime?
+  endDate         DateTime?
+  offerLetterUrl  String?
+  notes           String?
+  internalNotes   String?
+  status          OfferStatus @default(DRAFT)
+  sentAt          DateTime?
+  respondedAt     DateTime?
+  expiryDate      DateTime?
+  metadata        Json?
+  createdAt       DateTime    @default(now())
+  updatedAt       DateTime    @updatedAt
+  deletedAt       DateTime?
+
+  jobId           String?
+  job             Job?        @relation(fields: [jobId], references: [id])
+
+  applicationId   String?
+  application     Application? @relation(fields: [applicationId], references: [id])
+
+  candidateId     String?
+  candidate       Candidate?  @relation(fields: [candidateId], references: [id])
+
+  createdById     String?
+  createdBy       User?       @relation("OfferCreatedBy", fields: [createdById], references: [id])
+
+  approvals       OfferApproval[]
+
+  @@map("offers")
+}
+
+model OfferApproval {
+  id          String   @id @default(uuid())
+  status      String   @default("PENDING")
+  comment     String?
+  signedAt    DateTime?
+  metadata    Json?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  offerId     String
+  offer       Offer    @relation(fields: [offerId], references: [id], onDelete: Cascade)
+
+  approverId  String
+  approver    User     @relation(fields: [approverId], references: [id])
+
+  @@map("offer_approvals")
+}
+
+// --- ATTENDANCE ---
+model Attendance {
+  id              String           @id @default(uuid())
+  date            DateTime
+  clockIn         DateTime?
+  clockOut        DateTime?
+  breakStart      DateTime?
+  breakEnd        DateTime?
+  totalBreakMinutes Int?
+  totalHours      Float?
+  overtimeHours   Float?
+  status          AttendanceStatus @default(PRESENT)
+  source          String?
+  ipAddress       String?
+  locationLat     Float?
+  locationLng     Float?
+  notes           String?
+  isModified      Boolean          @default(false)
+  modifiedReason  String?
+  approvedById    String?
+  metadata        Json?
+  createdAt       DateTime         @default(now())
+  updatedAt       DateTime         @updatedAt
+  deletedAt       DateTime?
+
+  employeeId String
+  employee   Employee @relation(fields: [employeeId], references: [id])
+
+  @@map("attendance")
+}
+
+// --- LEAVE ---
+model LeaveRequest {
+  id              String      @id @default(uuid())
+  type            LeaveType   @default(ANNUAL)
+  status          LeaveStatus @default(PENDING)
+  startDate       DateTime
+  endDate         DateTime
+  durationDays    Float?
+  durationHours   Float?
+  reason          String?
+  notes           String?
+  isPaid          Boolean     @default(true)
+  emergency       Boolean     @default(false)
+  handoverNotes   String?
+  approvedById    String?
+  approvedAt      DateTime?
+  rejectionReason String?
+  metadata        Json?
+  createdAt       DateTime    @default(now())
+  updatedAt       DateTime    @updatedAt
+  deletedAt       DateTime?
+
+  employeeId      String
+  employee        Employee    @relation(fields: [employeeId], references: [id])
+
+  @@map("leave_requests")
+}
+
+model LeaveBalance {
+  id              String    @id @default(uuid())
+  type            LeaveType @default(ANNUAL)
+  totalDays       Float     @default(0)
+  usedDays        Float     @default(0)
+  pendingDays     Float     @default(0)
+  remainingDays   Float     @default(0)
+  carryOverDays   Float     @default(0)
+  year            Int
+  metadata        Json?
+  createdAt       DateTime  @default(now())
+  updatedAt       DateTime  @updatedAt
+
+  employeeId      String
+  employee        Employee  @relation(fields: [employeeId], references: [id])
+
+  @@unique([employeeId, type, year])
+  @@map("leave_balances")
+}
+
+model Holiday {
+  id              String   @id @default(uuid())
+  name            String
+  date            DateTime
+  type            String?
+  isRecurring     Boolean  @default(false)
+  isPaid          Boolean  @default(true)
+  description     String?
+  metadata        Json?
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+
+  organizationId  String
+  organization    Organization @relation(fields: [organizationId], references: [id])
+
+  locationId      String?
+  location        Location? @relation(fields: [locationId], references: [id])
+
+  @@map("holidays")
+}
+
+// --- PERFORMANCE ---
+model PerformanceReview {
+  id              String            @id @default(uuid())
+  title           String
+  type            ReviewType        @default(ANNUAL)
+  rating          PerformanceRating?
+  score           Float?
+  maxScore        Float             @default(5.0)
+  summary         String?
+  achievements    String?
+  areasOfImprovement String?
+  goals           String?
+  feedback        String?
+  employeeComments String?
+  managerComments String?
+  overallFeedback String?
+  status          String            @default("DRAFT")
+  reviewPeriod    String?
+  dueDate         DateTime?
+  completedAt     DateTime?
+  metadata        Json?
+  createdAt       DateTime          @default(now())
+  updatedAt       DateTime          @updatedAt
+  deletedAt       DateTime?
+
+  employeeId      String
+  employee        Employee          @relation("PerformanceReviewEmployee", fields: [employeeId], references: [id])
+
+  reviewerId      String?
+  reviewer        Employee?         @relation("PerformanceReviewer", fields: [reviewerId], references: [id])
+
+  @@map("performance_reviews")
+}
+
+model Goal {
+  id              String     @id @default(uuid())
+  title           String
+  description     String?
+  category        String?
+  startDate       DateTime?
+  targetDate      DateTime?
+  completedAt     DateTime?
+  progress        Int        @default(0)
+  status          GoalStatus @default(ACTIVE)
+  weight          Float      @default(1.0)
+  metadata        Json?
+  createdAt       DateTime   @default(now())
+  updatedAt       DateTime   @updatedAt
+  deletedAt       DateTime?
+
+  employeeId      String?
+  employee        Employee?  @relation(fields: [employeeId], references: [id])
+
+  departmentId    String?
+  department      Department? @relation(fields: [departmentId], references: [id])
+
+  teamId          String?
+  team            Team?       @relation(fields: [teamId], references: [id])
+
+  parentGoalId    String?
+  parentGoal      Goal?       @relation("GoalHierarchy", fields: [parentGoalId], references: [id])
+  subGoals        Goal[]      @relation("GoalHierarchy")
+
+  keyResults      KeyResult[]
+  okrs            OKR[]
+
+  @@map("goals")
+}
+
+model KeyResult {
+  id          String   @id @default(uuid())
+  title       String
+  description String?
+  targetValue Float?
+  currentValue Float   @default(0)
+  unit        KPIUnit  @default(COUNT)
+  weight      Float    @default(1.0)
+  status      GoalStatus @default(ACTIVE)
+  metadata    Json?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  goalId      String
+  goal        Goal     @relation(fields: [goalId], references: [id], onDelete: Cascade)
+
+  @@map("key_results")
+}
+
+model OKR {
+  id          String   @id @default(uuid())
+  title       String
+  description String?
+  type        OKRType  @default(INDIVIDUAL)
+  quarter     String
+  year        Int
+  progress    Int      @default(0)
+  status      GoalStatus @default(ACTIVE)
+  metadata    Json?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+  deletedAt   DateTime?
+
+  employeeId   String?
+  employee     Employee? @relation(fields: [employeeId], references: [id])
+
+  departmentId String?
+  department   Department? @relation(fields: [departmentId], references: [id])
+
+  teamId       String?
+  team         Team?       @relation(fields: [teamId], references: [id])
+
+  goals        Goal[]
+
+  @@map("okrs")
+}
+
+model KPI {
+  id          String   @id @default(uuid())
+  name        String
+  description String?
+  category    String?
+  targetValue Float?
+  currentValue Float   @default(0)
+  unit        KPIUnit  @default(COUNT)
+  frequency   String?
+  formula     String?
+  isActive    Boolean  @default(true)
+  metadata    Json?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+  deletedAt   DateTime?
+
+  employeeId   String?
+  employee     Employee? @relation(fields: [employeeId], references: [id])
+
+  departmentId String?
+  department   Department? @relation(fields: [departmentId], references: [id])
+
+  teamId       String?
+  team         Team?       @relation(fields: [teamId], references: [id])
+
+  @@map("kpis")
+}
+
+// --- LEARNING ---
+model Course {
+  id              String       @id @default(uuid())
+  title           String
+  description     String?
+  code            String       @unique
+  category        String?
+  level           CourseLevel  @default(BEGINNER)
+  duration        Int?
+  durationUnit    String?
+  credits         Int?
+  instructor      String?
+  thumbnailUrl    String?
+  syllabus        Json?
+  objectives      String[]  @default([])
+  prerequisites   String[]  @default([])
+  tags            String[]  @default([])
+  maxParticipants Int?
+  price           Float?
+  currency        String       @default("USD")
+  status          CourseStatus @default(DRAFT)
+  isMandatory     Boolean      @default(false)
+  isSelfPaced     Boolean      @default(true)
+  publishedAt     DateTime?
+  metadata        Json?
+  createdAt       DateTime     @default(now())
+  updatedAt       DateTime     @updatedAt
+  deletedAt       DateTime?
+
+  organizationId String
+  organization   Organization @relation(fields: [organizationId], references: [id])
+
+  enrollments    Enrollment[]
+  assessments    Assessment[]
+  certificates   Certificate[]
+
+  @@map("courses")
+}
+
+model Enrollment {
+  id              String           @id @default(uuid())
+  progress        Int              @default(0)
+  score           Float?
+  status          EnrollmentStatus @default(NOT_STARTED)
+  startedAt       DateTime?
+  completedAt     DateTime?
+  expiryDate      DateTime?
+  metadata        Json?
+  createdAt       DateTime         @default(now())
+  updatedAt       DateTime         @updatedAt
+
+  courseId     String
+  course       Course   @relation(fields: [courseId], references: [id])
+
+  employeeId   String?
+  employee     Employee? @relation(fields: [employeeId], references: [id])
+
+  userId       String?
+  user         User?     @relation(fields: [userId], references: [id])
+
+  @@map("enrollments")
+}
+
+model Assessment {
+  id              String         @id @default(uuid())
+  title           String
+  description     String?
+  type            AssessmentType @default(QUIZ)
+  maxScore        Float?
+  passingScore    Float?
+  duration        Int?
+  questions       Json?
+  instructions    String?
+  isProctored     Boolean        @default(false)
+  attemptsAllowed Int            @default(1)
+  metadata        Json?
+  createdAt       DateTime       @default(now())
+  updatedAt       DateTime       @updatedAt
+  deletedAt       DateTime?
+
+  courseId     String
+  course       Course     @relation(fields: [courseId], references: [id])
+
+  employeeId   String?
+  employee     Employee?  @relation(fields: [employeeId], references: [id])
+
+  @@map("assessments")
+}
+
+model Certificate {
+  id              String   @id @default(uuid())
+  title           String
+  description     String?
+  issueDate       DateTime @default(now())
+  expiryDate      DateTime?
+  certificateUrl  String?
+  credentialId    String   @unique
+  metadata        Json?
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+
+  courseId     String
+  course       Course   @relation(fields: [courseId], references: [id])
+
+  employeeId   String?
+  employee     Employee? @relation(fields: [employeeId], references: [id])
+
+  @@map("certificates")
+}
+
+// --- KNOWLEDGE ---
+model KnowledgeArticle {
+  id              String          @id @default(uuid())
+  title           String
+  slug            String          @unique
+  content         String?
+  excerpt         String?
+  category        String?
+  tags            String[]  @default([])
+  status          KnowledgeStatus @default(DRAFT)
+  views           Int             @default(0)
+  helpfulCount    Int             @default(0)
+  notHelpfulCount Int             @default(0)
+  isFeatured      Boolean         @default(false)
+  isAiGenerated   Boolean         @default(false)
+  metadata        Json?
+  publishedAt     DateTime?
+  createdAt       DateTime        @default(now())
+  updatedAt       DateTime        @updatedAt
+  deletedAt       DateTime?
+
+  organizationId String
+  organization   Organization @relation(fields: [organizationId], references: [id])
+
+  authorId       String?
+  author         User?        @relation(fields: [authorId], references: [id])
+
+  @@map("knowledge_articles")
+}
+
+model Policy {
+  id              String   @id @default(uuid())
+  title           String
+  slug            String   @unique
+  content         String?
+  category        String?
+  version         String   @default("1.0")
+  isMandatory     Boolean  @default(false)
+  requiresAcknowledgment Boolean @default(false)
+  status          KnowledgeStatus @default(DRAFT)
+  effectiveDate   DateTime?
+  reviewDate      DateTime?
+  metadata        Json?
+  publishedAt     DateTime?
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+  deletedAt       DateTime?
+
+  organizationId String
+  organization   Organization @relation(fields: [organizationId], references: [id])
+
+  @@map("policies")
+}
+
+// --- DOCUMENT ---
+model Document {
+  id              String         @id @default(uuid())
+  name            String
+  fileName        String
+  fileSize        Int?
+  mimeType        String?
+  url             String?
+  path            String?
+  description     String?
+  type            DocumentType   @default(OTHER)
+  category        DocumentCategory @default(OTHER)
+  tags            String[]  @default([])
+  isConfidential  Boolean        @default(false)
+  isArchived      Boolean        @default(false)
+  version         Int            @default(1)
+  metadata        Json?
+  expiresAt       DateTime?
+  signedAt        DateTime?
+  createdAt       DateTime       @default(now())
+  updatedAt       DateTime       @updatedAt
+  deletedAt       DateTime?
+
+  organizationId String
+  organization   Organization @relation(fields: [organizationId], references: [id])
+
+  employeeId      String?
+  employee        Employee?  @relation(fields: [employeeId], references: [id])
+
+  uploadedById    String?
+  uploadedBy      User?      @relation(fields: [uploadedById], references: [id])
+
+  @@map("documents")
+}
+
+// --- WORKFLOW ---
+model Workflow {
+  id              String              @id @default(uuid())
+  name            String
+  description     String?
+  triggerType     WorkflowTriggerType @default(MANUAL)
+  triggerConfig   Json?
+  status          WorkflowStatus      @default(DRAFT)
+  metadata        Json?
+  version         Int                 @default(1)
+  createdAt       DateTime            @default(now())
+  updatedAt       DateTime            @updatedAt
+  deletedAt       DateTime?
+
+  organizationId String
+  organization   Organization @relation(fields: [organizationId], references: [id])
+
+  jobId          String?
+  job            Job?          @relation(fields: [jobId], references: [id])
+
+  steps          WorkflowStep[]
+  executions     WorkflowExecution[]
+
+  @@map("workflows")
+}
+
+model WorkflowStep {
+  id              String            @id @default(uuid())
+  name            String
+  type            WorkflowStepType  @default(APPROVAL)
+  config          Json?
+  orderIndex      Int               @default(0)
+  isRequired      Boolean           @default(true)
+  timeoutMinutes  Int?
+  metadata        Json?
+  createdAt       DateTime          @default(now())
+  updatedAt       DateTime          @updatedAt
+
+  workflowId       String
+  workflow         Workflow         @relation(fields: [workflowId], references: [id], onDelete: Cascade)
+
+  assigneeId       String?
+  assignee         User?            @relation(fields: [assigneeId], references: [id])
+
+  @@map("workflow_steps")
+}
+
+model WorkflowExecution {
+  id              String                  @id @default(uuid())
+  status          WorkflowExecutionStatus  @default(PENDING)
+  input           Json?
+  output          Json?
+  error           String?
+  startedAt       DateTime?
+  completedAt     DateTime?
+  metadata        Json?
+  createdAt       DateTime                @default(now())
+  updatedAt       DateTime                @updatedAt
+
+  workflowId       String
+  workflow         Workflow               @relation(fields: [workflowId], references: [id], onDelete: Cascade)
+
+  initiatedById    String?
+  initiatedBy      User?                  @relation(fields: [initiatedById], references: [id])
+
+  @@map("workflow_executions")
+}
+
+// --- NOTIFICATION ---
+model Notification {
+  id              String              @id @default(uuid())
+  title           String
+  message         String?
+  type            NotificationType    @default(IN_APP)
+  channel         NotificationChannel @default(SYSTEM)
+  priority        NotificationPriority @default(MEDIUM)
+  link            String?
+  icon            String?
+  imageUrl        String?
+  isRead          Boolean             @default(false)
+  isArchived      Boolean             @default(false)
+  readAt          DateTime?
+  metadata        Json?
+  createdAt       DateTime            @default(now())
+  updatedAt       DateTime            @updatedAt
+
+  userId         String
+  user           User                 @relation(fields: [userId], references: [id])
+
+  @@map("notifications")
+}
+
+model NotificationPreference {
+  id              String              @id @default(uuid())
+  channel         NotificationChannel @default(SYSTEM)
+  emailEnabled    Boolean             @default(true)
+  pushEnabled     Boolean             @default(true)
+  smsEnabled      Boolean             @default(false)
+  inAppEnabled    Boolean             @default(true)
+  slackEnabled    Boolean             @default(false)
+  teamsEnabled    Boolean             @default(false)
+  digestFrequency String?
+  quietHoursStart String?
+  quietHoursEnd   String?
+  metadata        Json?
+  createdAt       DateTime            @default(now())
+  updatedAt       DateTime            @updatedAt
+
+  userId          String
+  user            User                @relation(fields: [userId], references: [id])
+
+  @@unique([userId, channel])
+  @@map("notification_preferences")
+}
+
+// --- AUDIT ---
+model AuditLog {
+  id           String   @id @default(uuid())
+  action       String
+  entity       String
+  entityId     String?
+  description  String?
+  changes      Json?
+  metadata     Json?
+  ipAddress    String?
+  userAgent    String?
+  createdAt    DateTime @default(now())
+
+  userId       String?
+  user         User?    @relation(fields: [userId], references: [id])
+
+  @@map("audit_logs")
+}
+
+// --- AI ---
+model AIConversation {
+  id          String   @id @default(uuid())
+  title       String?
+  context     String?
+  model       String   @default("gpt-4")
+  tokensUsed  Int?
+  metadata    Json?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  userId      String?
+  user        User?    @relation(fields: [userId], references: [id])
+
+  candidateId String?
+  candidate   Candidate? @relation(fields: [candidateId], references: [id])
+
+  messages    AIMessage[]
+
+  @@map("ai_conversations")
+}
+
+model AIMessage {
+  id        String   @id @default(uuid())
+  role      String
+  content   String
+  metadata  Json?
+  tokens    Int?
+  createdAt DateTime @default(now())
+
+  conversationId String
+  conversation   AIConversation @relation(fields: [conversationId], references: [id], onDelete: Cascade)
+
+  userId        String?
+  user          User?           @relation(fields: [userId], references: [id])
+
+  @@map("ai_messages")
+}
+
+model AIAgent {
+  id          String   @id @default(uuid())
+  name        String
+  description String?
+  type        String
+  model       String   @default("gpt-4")
+  systemPrompt String?
+  config      Json?
+  isActive    Boolean  @default(true)
+  metadata    Json?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+  deletedAt   DateTime?
+
+  organizationId String
+  organization   Organization @relation(fields: [organizationId], references: [id])
+
+  @@map("ai_agents")
+}
+
+// --- ASSET ---
+model Asset {
+  id              String      @id @default(uuid())
+  name            String
+  code            String      @unique
+  type            AssetType   @default(LAPTOP)
+  status          AssetStatus @default(AVAILABLE)
+  serialNumber    String?
+  model           String?
+  manufacturer    String?
+  purchaseDate    DateTime?
+  purchasePrice   Float?
+  warrantyExpiry  DateTime?
+  location        String?
+  notes           String?
+  specifications Json?
+  metadata        Json?
+  createdAt       DateTime    @default(now())
+  updatedAt       DateTime    @updatedAt
+  deletedAt       DateTime?
+
+  assignments     AssetAssignment[]
+
+  @@map("assets")
+}
+
+model AssetAssignment {
+  id          String   @id @default(uuid())
+  assignedAt  DateTime @default(now())
+  returnedAt  DateTime?
+  condition   String?
+  notes       String?
+  metadata    Json?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  assetId     String
+  asset       Asset    @relation(fields: [assetId], references: [id], onDelete: Cascade)
+
+  employeeId  String?
+  employee    Employee? @relation(fields: [employeeId], references: [id])
+
+  userId      String?
+  user        User?     @relation(fields: [userId], references: [id])
+
+  @@map("asset_assignments")
+}
+
+// --- SKILL & COMPETENCY ---
+model Skill {
+  id          String   @id @default(uuid())
+  name        String
+  category    String?
+  description String?
+  isActive    Boolean  @default(true)
+  metadata    Json?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+  deletedAt   DateTime?
+
+  @@map("skills")
+}
+
+model Competency {
+  id          String   @id @default(uuid())
+  name        String
+  category    String?
+  description String?
+  level       String?
+  isActive    Boolean  @default(true)
+  metadata    Json?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+  deletedAt   DateTime?
+
+  @@map("competencies")
+}
+
+// --- SURVEY ---
+model Survey {
+  id              String       @id @default(uuid())
+  title           String
+  description     String?
+  status          SurveyStatus @default(DRAFT)
+  questions       Json?
+  isAnonymous     Boolean      @default(false)
+  startDate       DateTime?
+  endDate         DateTime?
+  maxResponses    Int?
+  metadata        Json?
+  createdAt       DateTime     @default(now())
+  updatedAt       DateTime     @updatedAt
+  deletedAt       DateTime?
+
+  organizationId String
+  organization   Organization @relation(fields: [organizationId], references: [id])
+
+  departmentId   String?
+  department     Department?  @relation(fields: [departmentId], references: [id])
+
+  responses      SurveyResponse[]
+
+  @@map("surveys")
+}
+
+model SurveyResponse {
+  id          String   @id @default(uuid())
+  answers     Json?
+  score       Float?
+  feedback    String?
+  submittedAt DateTime @default(now())
+  metadata    Json?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  surveyId    String
+  survey      Survey   @relation(fields: [surveyId], references: [id], onDelete: Cascade)
+
+  employeeId  String?
+  employee    Employee? @relation(fields: [employeeId], references: [id])
+
+  userId      String?
+  user        User?     @relation(fields: [userId], references: [id])
+
+  @@map("survey_responses")
+}
+
+// --- RECOGNITION ---
+model Recognition {
+  id              String          @id @default(uuid())
+  title           String
+  message         String?
+  type            RecognitionType @default(SHOUTOUT)
+  badge           String?
+  points          Int?
+  metadata        Json?
+  createdAt       DateTime        @default(now())
+  updatedAt       DateTime        @updatedAt
+  deletedAt       DateTime?
+
+  organizationId  String
+  organization    Organization    @relation(fields: [organizationId], references: [id])
+
+  givenById       String
+  givenBy         User            @relation("RecognitionGivenBy", fields: [givenById], references: [id])
+
+  receivedById    String
+  receivedBy      User            @relation("RecognitionReceivedBy", fields: [receivedById], references: [id])
+
+  @@map("recognitions")
+}
+
+model Reward {
+  id          String   @id @default(uuid())
+  name        String
+  description String?
+  points      Int
+  category    String?
+  imageUrl    String?
+  isActive    Boolean  @default(true)
+  metadata    Json?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+  deletedAt   DateTime?
+
+  @@map("rewards")
+}
+
+// --- INTEGRATION ---
+model Integration {
+  id              String            @id @default(uuid())
+  name            String
+  type            IntegrationType   @default(CUSTOM)
+  status          IntegrationStatus @default(PENDING)
+  config          Json?
+  credentials     Json?
+  metadata        Json?
+  lastSyncAt      DateTime?
+  errorMessage    String?
+  isActive        Boolean           @default(true)
+  createdAt       DateTime          @default(now())
+  updatedAt       DateTime          @updatedAt
+  deletedAt       DateTime?
+
+  organizationId String
+  organization   Organization @relation(fields: [organizationId], references: [id])
+
+  webhooks       Webhook[]
+
+  @@map("integrations")
+}
+
+// --- WEBHOOK ---
+model Webhook {
+  id              String        @id @default(uuid())
+  name            String
+  url             String
+  secret          String?
+  events          WebhookEvent[]  @default([])
+  isActive        Boolean       @default(true)
+  retryCount      Int           @default(3)
+  timeoutMs       Int           @default(5000)
+  headers         Json?
+  metadata        Json?
+  lastTriggeredAt DateTime?
+  lastResponse    Json?
+  createdAt       DateTime      @default(now())
+  updatedAt       DateTime      @updatedAt
+  deletedAt       DateTime?
+
+  integrationId   String?
+  integration     Integration?  @relation(fields: [integrationId], references: [id])
+
+  @@map("webhooks")
+}
+
+// --- FEATURE FLAG ---
+model FeatureFlag {
+  id          String   @id @default(uuid())
+  key         String   @unique
+  name        String
+  description String?
+  enabled     Boolean  @default(false)
+  rules       Json?
+  metadata    Json?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  organizationId String?
+  organization   Organization? @relation(fields: [organizationId], references: [id])
+
+  @@map("feature_flags")
+}

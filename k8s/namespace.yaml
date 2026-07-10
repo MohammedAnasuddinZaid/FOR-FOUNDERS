@@ -1,0 +1,19 @@
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: nexushr
+  labels:
+    name: nexushr
+    environment: production
+    app.kubernetes.io/name: nexushr
+    app.kubernetes.io/part-of: nexushr
+---
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: nexushr-staging
+  labels:
+    name: nexushr-staging
+    environment: staging
+    app.kubernetes.io/name: nexushr
+    app.kubernetes.io/part-of: nexushr

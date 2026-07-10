@@ -1,0 +1,129 @@
+# ─── Dependencies ──────────────────────────────────────────────
+node_modules/
+.pnp
+.pnp.js
+
+# ─── Build Output ──────────────────────────────────────────────
+dist/
+build/
+.next/
+out/
+.nuxt/
+.cache/
+.turbo/
+
+# ─── Environment & Secrets ─────────────────────────────────────
+.env
+.env.local
+.env.*.local
+.env.development.local
+.env.test.local
+.env.production.local
+*.pem
+**/secrets/**
+**/credentials/**
+*.key
+*-key.pem
+*-key.p8
+
+# ─── IDE & Editor ──────────────────────────────────────────────
+.vscode/settings.json
+.vscode/*.code-snippets
+.idea/
+*.swp
+*.swo
+*~
+.DS_Store
+Thumbs.db
+*.sublime-project
+*.sublime-workspace
+*.komodoproject
+
+# ─── Logs & Debug ──────────────────────────────────────────────
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+lerna-debug.log*
+debug/
+
+# ─── Test Coverage ──────────────────────────────────────────────
+coverage/
+.nyc_output/
+coverage-ts/
+
+# ─── TypeScript ────────────────────────────────────────────────
+*.tsbuildinfo
+tsconfig.tsbuildinfo
+dist-ts/
+
+# ─── Docker ────────────────────────────────────────────────────
+docker/volumes/
+docker/data/
+
+# ─── OS Files ──────────────────────────────────────────────────
+.DS_Store
+.DS_Store?
+._*
+.Spotlight-V100
+.Trashes
+ehthumbs.db
+Thumbs.db
+Desktop.ini
+
+# ─── Monorepo ──────────────────────────────────────────────────
+packages/*/dist/
+apps/*/dist/
+apps/*/.next/
+apps/*/build/
+
+# ─── Turbo ─────────────────────────────────────────────────────
+.turbo/
+
+# ─── Next.js ───────────────────────────────────────────────────
+.next/
+out/
+apps/frontend/.next/
+apps/docs/.next/
+
+# ─── NestJS ────────────────────────────────────────────────────
+apps/backend/dist/
+apps/backend/uploads/
+apps/backend/logs/
+
+# ─── Uploads / Temp ────────────────────────────────────────────
+uploads/
+temp/
+tmp/
+
+# ─── Reports ───────────────────────────────────────────────────
+reports/
+*.html
+*.xml
+junit/
+test-results/
+
+# ─── Prisma / Database ─────────────────────────────────────────
+*.db
+*.sqlite
+prisma/migrations/**/migration_lock.toml
+
+# ─── Cypress / Playwright ──────────────────────────────────────
+cypress/videos/
+cypress/screenshots/
+cypress/downloads/
+playwright-report/
+test-results/
+
+# ─── Storybook ─────────────────────────────────────────────────
+storybook-static/
+
+# ─── Misc ──────────────────────────────────────────────────────
+*.tgz
+*.gz
+.eslintcache
+.stylelintcache
+.terraform/
+*.tfstate
+*.tfstate.backup

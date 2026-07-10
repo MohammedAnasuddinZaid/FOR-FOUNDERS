@@ -1,0 +1,70 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: nexushr-config
+  namespace: nexushr
+  labels:
+    app.kubernetes.io/name: nexushr
+    app.kubernetes.io/component: config
+data:
+  NODE_ENV: "production"
+  PORT: "3001"
+  BACKEND_PORT: "3001"
+  API_PREFIX: "api"
+  API_VERSION: "v1"
+  JWT_EXPIRES_IN: "7d"
+  JWT_REFRESH_EXPIRES_IN: "30d"
+  LOG_LEVEL: "info"
+  DATABASE_POOL_MIN: "2"
+  DATABASE_POOL_MAX: "10"
+  DATABASE_SSL: "true"
+  CORS_ORIGINS: "https://nexushr.ai"
+  SENTRY_ENVIRONMENT: "production"
+  S3_BUCKET: "nexushr-uploads"
+  AWS_REGION: "us-east-1"
+  S3_FORCE_PATH_STYLE: "false"
+  QUEUE_PREFIX: "nexushr"
+  QUEUE_AI_JOBS_CONCURRENCY: "5"
+  QUEUE_EMAIL_CONCURRENCY: "10"
+  QUEUE_NOTIFICATION_CONCURRENCY: "20"
+  GLOBAL_RATE_LIMIT_TTL: "60"
+  GLOBAL_RATE_LIMIT_MAX: "100"
+  AUTH_RATE_LIMIT_MAX: "10"
+  AI_RATE_LIMIT_MAX: "50"
+  NEXT_PUBLIC_API_URL: "https://api.nexushr.ai"
+  NEXT_PUBLIC_WS_URL: "wss://api.nexushr.ai"
+  NEXT_PUBLIC_APP_URL: "https://nexushr.ai"
+  NEXTAUTH_URL: "https://nexushr.ai"
+  NEXT_TELEMETRY_DISABLED: "1"
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: nexushr-config
+  namespace: nexushr-staging
+  labels:
+    app.kubernetes.io/name: nexushr
+    app.kubernetes.io/component: config
+data:
+  NODE_ENV: "production"
+  PORT: "3001"
+  BACKEND_PORT: "3001"
+  API_PREFIX: "api"
+  API_VERSION: "v1"
+  JWT_EXPIRES_IN: "7d"
+  JWT_REFRESH_EXPIRES_IN: "30d"
+  LOG_LEVEL: "debug"
+  DATABASE_POOL_MIN: "2"
+  DATABASE_POOL_MAX: "5"
+  DATABASE_SSL: "true"
+  CORS_ORIGINS: "https://staging.nexushr.ai"
+  SENTRY_ENVIRONMENT: "staging"
+  S3_BUCKET: "nexushr-uploads-staging"
+  AWS_REGION: "us-east-1"
+  S3_FORCE_PATH_STYLE: "false"
+  QUEUE_PREFIX: "nexushr-staging"
+  NEXT_PUBLIC_API_URL: "https://staging-api.nexushr.ai"
+  NEXT_PUBLIC_WS_URL: "wss://staging-api.nexushr.ai"
+  NEXT_PUBLIC_APP_URL: "https://staging.nexushr.ai"
+  NEXTAUTH_URL: "https://staging.nexushr.ai"
+  NEXT_TELEMETRY_DISABLED: "1"

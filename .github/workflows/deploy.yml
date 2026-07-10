@@ -1,0 +1,253 @@
+name: Deploy
+
+on:
+  push:
+    branches: [main, "release/**"]
+  workflow_dispatch:
+    inputs:
+      environment:
+        description: "Deployment environment"
+        required: true
+        default: staging
+        type: choice
+        options:
+          - staging
+          - production
+      tag:
+        description: "Docker image tag (defaults to git SHA)"
+        required: false
+        type: string
+
+env:
+  NODE_VERSION: "20"
+  REGISTRY: ${{ secrets.REGISTRY_URL || 'ghcr.io' }}
+  REGISTRY_USER: ${{ github.actor }}
+  REGISTRY_PASSWORD: ${{ secrets.GITHUB_TOKEN }}
+
+jobs:
+  deploy:
+    name: Deploy to ${{ inputs.environment || 'staging' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    environment:
+      name: ${{ inputs.environment || (startsWith(github.ref_name, 'release/') && 'production') || 'staging' }}
+      url: ${{ vars.ENVIRONMENT_URL || 'https://nexushr.ai' }}
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+
+      - run: npm ci
+
+      - name: Determine environment
+        id: env
+        run: |
+          if [ -n "${{ inputs.environment }}" ]; then
+            echo "environment=${{ inputs.environment }}" >> $GITHUB_OUTPUT
+          elif [[ "${{ github.ref_name }}" == release/* ]]; then
+            echo "environment=production" >> $GITHUB_OUTPUT
+          else
+            echo "environment=staging" >> $GITHUB_OUTPUT
+          fi
+
+      - name: Determine image tag
+        id: tag
+        run: |
+          TAG="${{ inputs.tag || github.sha }}"
+          echo "tag=${TAG}" >> $GITHUB_OUTPUT
+          echo "Image tag: ${TAG}"
+
+      - name: Log in to container registry
+        uses: docker/login-action@v3
+        with:
+          registry: ${{ env.REGISTRY }}
+          username: ${{ env.REGISTRY_USER }}
+          password: ${{ env.REGISTRY_PASSWORD }}
+
+      - name: Build and push backend image
+        uses: docker/build-push-action@v5
+        with:
+          context: .
+          file: docker/Dockerfile.backend
+          push: true
+          tags: |
+            ${{ env.REGISTRY }}/nexushr-backend:${{ steps.tag.outputs.tag }}
+            ${{ env.REGISTRY }}/nexushr-backend:latest
+          cache-from: type=registry,ref=${{ env.REGISTRY }}/nexushr-backend:latest
+          cache-to: type=inline
+          secrets: |
+            DATABASE_URL=${{ secrets.DATABASE_URL }}
+
+      - name: Build and push frontend image
+        uses: docker/build-push-action@v5
+        with:
+          context: .
+          file: docker/Dockerfile.frontend
+          push: true
+          tags: |
+            ${{ env.REGISTRY }}/nexushr-frontend:${{ steps.tag.outputs.tag }}
+            ${{ env.REGISTRY }}/nexushr-frontend:latest
+          cache-from: type=registry,ref=${{ env.REGISTRY }}/nexushr-frontend:latest
+          cache-to: type=inline
+
+      - name: Deploy to staging via SSH
+        if: steps.env.outputs.environment == 'staging'
+        uses: appleboy/ssh-action@v1.0.3
+        with:
+          host: ${{ secrets.STAGING_HOST }}
+          username: ${{ secrets.STAGING_USER }}
+          key: ${{ secrets.STAGING_SSH_KEY }}
+          port: ${{ secrets.STAGING_PORT || 22 }}
+          script: |
+            set -e
+            cd /opt/nexushr
+            export REGISTRY="${{ env.REGISTRY }}"
+            export TAG="${{ steps.tag.outputs.tag }}"
+            export DATABASE_URL="${{ secrets.DATABASE_URL }}"
+            export REDIS_PASSWORD="${{ secrets.REDIS_PASSWORD }}"
+            export JWT_SECRET="${{ secrets.JWT_SECRET }}"
+            export JWT_EXPIRES_IN="${{ vars.JWT_EXPIRES_IN || '7d' }}"
+            export JWT_REFRESH_EXPIRES_IN="${{ vars.JWT_REFRESH_EXPIRES_IN || '30d' }}"
+            export NEXTAUTH_SECRET="${{ secrets.NEXTAUTH_SECRET }}"
+            export CORS_ORIGINS="${{ vars.CORS_ORIGINS || 'https://staging.nexushr.ai' }}"
+            export NEXT_PUBLIC_API_URL="${{ vars.NEXT_PUBLIC_API_URL || 'https://staging-api.nexushr.ai' }}"
+            export NEXT_PUBLIC_WS_URL="${{ vars.NEXT_PUBLIC_WS_URL || 'wss://staging-api.nexushr.ai' }}"
+            export NEXT_PUBLIC_APP_URL="${{ vars.NEXT_PUBLIC_APP_URL || 'https://staging.nexushr.ai' }}"
+            export NEXTAUTH_URL="${{ vars.NEXTAUTH_URL || 'https://staging.nexushr.ai' }}"
+            export LOG_LEVEL="${{ vars.LOG_LEVEL || 'info' }}"
+            export SENTRY_DSN="${{ secrets.SENTRY_DSN }}"
+            export OPENAI_API_KEY="${{ secrets.OPENAI_API_KEY }}"
+            export ANTHROPIC_API_KEY="${{ secrets.ANTHROPIC_API_KEY }}"
+
+            docker compose -f docker/docker-compose.prod.yml pull
+            docker compose -f docker/docker-compose.prod.yml up -d --remove-orphans
+            docker image prune -f
+
+      - name: Deploy to production via SSH
+        if: steps.env.outputs.environment == 'production'
+        uses: appleboy/ssh-action@v1.0.3
+        with:
+          host: ${{ secrets.PROD_HOST }}
+          username: ${{ secrets.PROD_USER }}
+          key: ${{ secrets.PROD_SSH_KEY }}
+          port: ${{ secrets.PROD_PORT || 22 }}
+          script: |
+            set -e
+            cd /opt/nexushr
+            export REGISTRY="${{ env.REGISTRY }}"
+            export TAG="${{ steps.tag.outputs.tag }}"
+            export DATABASE_URL="${{ secrets.PROD_DATABASE_URL }}"
+            export REDIS_PASSWORD="${{ secrets.PROD_REDIS_PASSWORD }}"
+            export JWT_SECRET="${{ secrets.PROD_JWT_SECRET }}"
+            export JWT_EXPIRES_IN="${{ vars.PROD_JWT_EXPIRES_IN || '7d' }}"
+            export JWT_REFRESH_EXPIRES_IN="${{ vars.PROD_JWT_REFRESH_EXPIRES_IN || '30d' }}"
+            export NEXTAUTH_SECRET="${{ secrets.PROD_NEXTAUTH_SECRET }}"
+            export CORS_ORIGINS="${{ vars.PROD_CORS_ORIGINS || 'https://nexushr.ai' }}"
+            export NEXT_PUBLIC_API_URL="${{ vars.PROD_NEXT_PUBLIC_API_URL || 'https://api.nexushr.ai' }}"
+            export NEXT_PUBLIC_WS_URL="${{ vars.PROD_NEXT_PUBLIC_WS_URL || 'wss://api.nexushr.ai' }}"
+            export NEXT_PUBLIC_APP_URL="${{ vars.PROD_NEXT_PUBLIC_APP_URL || 'https://nexushr.ai' }}"
+            export NEXTAUTH_URL="${{ vars.PROD_NEXTAUTH_URL || 'https://nexushr.ai' }}"
+            export LOG_LEVEL="${{ vars.PROD_LOG_LEVEL || 'warn' }}"
+
+            docker compose -f docker/docker-compose.prod.yml pull
+            docker compose -f docker/docker-compose.prod.yml up -d --remove-orphans
+
+      - name: Wait for deployment
+        run: sleep 30
+
+      - name: Health check verification
+        id: healthcheck
+        run: |
+          URL="${{ vars.ENVIRONMENT_URL || 'https://staging.nexushr.ai' }}"
+          for i in {1..12}; do
+            STATUS=$(curl -s -o /dev/null -w "%{http_code}" "$URL/health" 2>/dev/null || echo "000")
+            if [ "$STATUS" = "200" ]; then
+              echo "✅ Health check passed for ${URL}"
+              echo "status=passed" >> $GITHUB_OUTPUT
+              exit 0
+            fi
+            echo "Attempt $i: HTTP $STATUS"
+            sleep 10
+          done
+          echo "❌ Health check failed after 120 seconds"
+          echo "status=failed" >> $GITHUB_OUTPUT
+          exit 1
+
+      - name: Run smoke tests
+        if: steps.healthcheck.outputs.status == 'passed'
+        run: |
+          URL="${{ vars.ENVIRONMENT_URL || 'https://staging.nexushr.ai' }}"
+          TESTS_PASSED=true
+
+          echo "Running smoke tests against ${URL}..."
+
+          for path in "/" "/health" "/api/v1"; do
+            STATUS=$(curl -s -o /dev/null -w "%{http_code}" "${URL}${path}" 2>/dev/null || echo "000")
+            if [ "$STATUS" = "200" ] || [ "$STATUS" = "301" ] || [ "$STATUS" = "302" ]; then
+              echo "✅ GET ${path} => ${STATUS}"
+            else
+              echo "❌ GET ${path} => ${STATUS} (expected 2xx)"
+              TESTS_PASSED=false
+            fi
+          done
+
+          if [ "$TESTS_PASSED" = "true" ]; then
+            echo "✅ All smoke tests passed"
+          else
+            echo "❌ Some smoke tests failed"
+            exit 1
+          fi
+
+      - name: Rollback on failure
+        if: failure()
+        run: |
+          echo "❌ Deployment failed. Rolling back..."
+          PREVIOUS_TAG=$(cat .previous-tag 2>/dev/null || echo "latest")
+          echo "Rolling back to: ${PREVIOUS_TAG}"
+
+          docker pull ${{ env.REGISTRY }}/nexushr-backend:${PREVIOUS_TAG} || true
+          docker pull ${{ env.REGISTRY }}/nexushr-frontend:${PREVIOUS_TAG} || true
+
+          docker compose -f docker/docker-compose.prod.yml up -d --remove-orphans || true
+          echo "Rollback initiated."
+
+      - name: Save deployment tag
+        if: success()
+        run: |
+          TAG="${{ steps.tag.outputs.tag }}"
+          echo "${TAG}" > .previous-tag
+          echo "Deployment tag saved: ${TAG}"
+
+      - name: Notify deployment status
+        if: always()
+        uses: slackapi/slack-github-action@v1.26.0
+        with:
+          payload: |
+            {
+              "text": "${{ job.status == 'success' && '✅' || '❌' }} Deployment to `${{ steps.env.outputs.environment }}` ${{ job.status == 'success' && 'succeeded' || 'failed' }}",
+              "blocks": [
+                {
+                  "type": "section",
+                  "text": {
+                    "type": "mrkdwn",
+                    "text": "${{ job.status == 'success' && '✅' || '❌' }} *Deployment to `${{ steps.env.outputs.environment }}` ${{ job.status == 'success' && 'succeeded' || 'failed' }}*"
+                  }
+                },
+                {
+                  "type": "section",
+                  "fields": [
+                    { "type": "mrkdwn", "text": "*Repository:*\n${{ github.repository }}" },
+                    { "type": "mrkdwn", "text": "*SHA:*\n${{ github.sha }}" },
+                    { "type": "mrkdwn", "text": "*Ref:*\n${{ github.ref_name }}" },
+                    { "type": "mrkdwn", "text": "*Actor:*\n${{ github.actor }}" }
+                  ]
+                }
+              ]
+            }
+        env:
+          SLACK_WEBHOOK_URL: ${{ secrets.SLACK_WEBHOOK_URL }}
+          SLACK_WEBHOOK_TYPE: INCOMING_WEBHOOK

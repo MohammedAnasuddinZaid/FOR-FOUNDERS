@@ -1,0 +1,98 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "name": "nexushr-frontend",
+  "version": 2,
+  "framework": "nextjs",
+  "buildCommand": "npm run build --filter=nexushr-frontend",
+  "installCommand": "npm ci",
+  "outputDirectory": "apps/frontend/.next",
+  "devCommand": "npm run dev --filter=nexushr-frontend",
+  "regions": ["sfo1", "iad1"],
+  "public": false,
+  "github": {
+    "silent": true,
+    "autoJobCancelation": true
+  },
+  "headers": [
+    {
+      "source": "/(.*)",
+      "headers": [
+        {
+          "key": "X-Frame-Options",
+          "value": "DENY"
+        },
+        {
+          "key": "X-Content-Type-Options",
+          "value": "nosniff"
+        },
+        {
+          "key": "Referrer-Policy",
+          "value": "strict-origin-when-cross-origin"
+        },
+        {
+          "key": "X-XSS-Protection",
+          "value": "1; mode=block"
+        },
+        {
+          "key": "Strict-Transport-Security",
+          "value": "max-age=31536000; includeSubDomains; preload"
+        },
+        {
+          "key": "Permissions-Policy",
+          "value": "camera=(), microphone=(), geolocation=(), payment=(), usb=()"
+        }
+      ]
+    },
+    {
+      "source": "/(.*\\.(svg|png|jpg|jpeg|gif|webp|avif|ico|woff2?|ttf|otf|eot))",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=31536000, immutable"
+        }
+      ]
+    }
+  ],
+  "redirects": [
+    {
+      "source": "/dashboard",
+      "destination": "/dashboard/overview",
+      "permanent": true
+    },
+    {
+      "source": "/settings",
+      "destination": "/dashboard/settings",
+      "permanent": true
+    }
+  ],
+  "rewrites": [
+    {
+      "source": "/api/:path*",
+      "destination": "https://api.nexushr.ai/api/:path*"
+    },
+    {
+      "source": "/ws/:path*",
+      "destination": "https://api.nexushr.ai/ws/:path*"
+    },
+    {
+      "source": "/graphql",
+      "destination": "https://api.nexushr.ai/graphql"
+    }
+  ],
+  "crons": [],
+  "functions": {
+    "api/**/*.ts": {
+      "maxDuration": 30
+    }
+  },
+  "environments": {
+    "development": {
+      "rewrites": [
+        {
+          "source": "/api/:path*",
+          "destination": "http://localhost:3001/api/:path*"
+        }
+      ]
+    }
+  }
+}

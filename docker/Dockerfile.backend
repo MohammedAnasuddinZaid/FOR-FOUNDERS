@@ -1,0 +1,48 @@
+FROM node:20-alpine AS base
+RUN apk add --no-cache libc6-compat openssl curl
+WORKDIR /app
+RUN npm i -g turbo@^2.0.0
+
+FROM base AS deps
+COPY package.json package-lock.json ./
+COPY apps/backend/package.json ./apps/backend/
+COPY apps/frontend/package.json ./apps/frontend/
+COPY packages/ai/package.json ./packages/ai/
+COPY packages/config/package.json ./packages/config/
+COPY packages/shared/package.json ./packages/shared/
+COPY packages/ui/package.json ./packages/ui/
+COPY turbo.json ./
+RUN npm ci --only=production --ignore-scripts 2>/dev/null || true
+RUN npm ci --ignore-scripts
+
+FROM deps AS build
+COPY . .
+RUN turbo run build --filter=@nexushr/ai --filter=@nexushr/config --filter=@nexushr/shared --filter=@nexushr/ui --no-cache 2>/dev/null || true
+RUN turbo run build --filter=nexushr-backend --no-cache
+RUN --mount=type=secret,id=DATABASE_URL,DATABASE_URL \
+    cd apps/backend && npx prisma generate
+
+FROM node:20-alpine AS runner
+RUN apk add --no-cache libc6-compat openssl curl
+WORKDIR /app
+ENV NODE_ENV=production
+
+RUN addgroup --system --gid 1001 nodejs
+RUN adduser --system --uid 1001 nestjs
+
+COPY --from=deps --chown=nestjs:nodejs /app/node_modules ./node_modules
+COPY --from=build --chown=nestjs:nodejs /app/apps/backend/dist ./apps/backend/dist
+COPY --from=build --chown=nestjs:nodejs /app/apps/backend/prisma ./apps/backend/prisma
+COPY --from=build --chown=nestjs:nodejs /app/apps/backend/package.json ./apps/backend/
+COPY --from=build --chown=nestjs:nodejs /app/packages ./packages
+COPY --from=build --chown=nestjs:nodejs /app/package.json ./package.json
+
+RUN cd apps/backend && npx prisma generate
+
+USER nestjs
+EXPOSE 3001
+
+HEALTHCHECK --interval=30s --timeout=10s --start-period=40s --retries=3 \
+  CMD curl -f http://localhost:3001/health || exit 1
+
+CMD ["node", "apps/backend/dist/main"]
